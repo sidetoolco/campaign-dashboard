@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campaign Performance Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Google Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f8f9fa;
+            padding: 40px 20px;
+            color: #202124;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 400;
+            color: #202124;
+            margin-bottom: 8px;
+        }
+
+        .header .date-range {
+            color: #5f6368;
+            font-size: 14px;
+        }
+
+        .section-title {
+            font-size: 22px;
+            font-weight: 400;
+            color: #202124;
+            margin-bottom: 20px;
+            margin-top: 40px;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 40px;
+        }
+
+        .metric-card {
+            background: #ffffff;
+            padding: 24px;
+            border-radius: 8px;
+            border: 1px solid #dadce0;
+        }
+
+        .metric-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .metric-icon {
+            width: 20px;
+            height: 20px;
+        }
+
+        .metric-label {
+            color: #5f6368;
+            font-size: 14px;
+            font-weight: 400;
+        }
+
+        .metric-value {
+            font-size: 32px;
+            font-weight: 400;
+            color: #202124;
+            line-height: 1.2;
+        }
+
+        .charts-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 16px;
+            margin-bottom: 40px;
+        }
+
+        .chart-card {
+            background: #ffffff;
+            padding: 24px;
+            border-radius: 8px;
+            border: 1px solid #dadce0;
+        }
+
+        .chart-card h3 {
+            font-size: 14px;
+            font-weight: 400;
+            color: #5f6368;
+            margin-bottom: 20px;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 200px;
+        }
+
+        .table-card {
+            background: #ffffff;
+            border-radius: 8px;
+            border: 1px solid #dadce0;
+            overflow: hidden;
+        }
+
+        .table-card h2 {
+            font-size: 22px;
+            font-weight: 400;
+            color: #202124;
+            padding: 24px 24px 16px 24px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #ffffff;
+            color: #5f6368;
+            padding: 12px 24px;
+            text-align: left;
+            font-weight: 500;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            border-top: 1px solid #dadce0;
+            border-bottom: 1px solid #dadce0;
+        }
+
+        td {
+            padding: 16px 24px;
+            border-bottom: 1px solid #f1f3f4;
+            color: #202124;
+            font-size: 14px;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .campaign-section {
+            margin-bottom: 40px;
+        }
+
+        .campaign-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .campaign-header h2 {
+            font-size: 22px;
+            font-weight: 400;
+            color: #202124;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: #ffffff;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #dadce0;
+        }
+
+        .stat-card .label {
+            color: #5f6368;
+            font-size: 12px;
+            margin-bottom: 8px;
+        }
+
+        .stat-card .value {
+            font-size: 24px;
+            font-weight: 400;
+            color: #202124;
+        }
+
+        /* Google Ads style icons */
+        .icon-triangle {
+            display: inline-block;
+            width: 0;
+            height: 0;
+            border-left: 5px solid transparent;
+            border-right: 5px solid transparent;
+            border-bottom: 8px solid;
+        }
+
+        .icon-blue { border-bottom-color: #000; }
+        .icon-green { border-bottom-color: #000; }
+        .icon-yellow { border-bottom-color: #666; }
+        .icon-red { border-bottom-color: #666; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Campaign Performance Dashboard</h1>
+            <div class="date-range">September 15, 2025 - October 14, 2025</div>
+        </div>
+
+        <div class="section-title">Overview</div>
+
+        <div class="metrics-grid">
+            <div class="metric-card">
+                <div class="metric-header">
+                    <span class="icon-triangle icon-blue"></span>
+                    <span class="metric-label">Cost</span>
+                </div>
+                <div class="metric-value" id="totalCost">$0</div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-header">
+                    <span class="icon-triangle icon-green"></span>
+                    <span class="metric-label">Clicks</span>
+                </div>
+                <div class="metric-value" id="totalClicks">0</div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-header">
+                    <span class="icon-triangle icon-yellow"></span>
+                    <span class="metric-label">Impressions</span>
+                </div>
+                <div class="metric-value" id="totalImpressions">0</div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-header">
+                    <span class="icon-triangle icon-blue"></span>
+                    <span class="metric-label">CTR</span>
+                </div>
+                <div class="metric-value" id="avgCTR">0%</div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-header">
+                    <span class="icon-triangle icon-green"></span>
+                    <span class="metric-label">CPC</span>
+                </div>
+                <div class="metric-value" id="avgCPC">$0</div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-header">
+                    <span class="icon-triangle icon-red"></span>
+                    <span class="metric-label">Conversions</span>
+                </div>
+                <div class="metric-value" id="totalConversions">0</div>
+            </div>
+        </div>
+
+        <div class="section-title">Conversions</div>
+
+        <div class="metrics-grid">
+            <div class="metric-card">
+                <div class="metric-header">
+                    <span class="icon-triangle icon-blue"></span>
+                    <span class="metric-label">Conversions</span>
+                </div>
+                <div class="metric-value" id="conversions">0</div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-header">
+                    <span class="icon-triangle icon-green"></span>
+                    <span class="metric-label">Conv. Rate (Clicks)</span>
+                </div>
+                <div class="metric-value" id="convRateClicks">0%</div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-header">
+                    <span class="icon-triangle icon-yellow"></span>
+                    <span class="metric-label">Conv. Value</span>
+                </div>
+                <div class="metric-value" id="convValue">$0</div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-header">
+                    <span class="icon-triangle icon-red"></span>
+                    <span class="metric-label">Cost / Conv.</span>
+                </div>
+                <div class="metric-value" id="costPerConv">$0</div>
+            </div>
+        </div>
+
+        <div class="section-title">Performance Trends</div>
+
+        <div class="charts-row">
+            <div class="chart-card">
+                <h3>Cost</h3>
+                <div class="chart-container">
+                    <canvas id="costChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <h3>CPC</h3>
+                <div class="chart-container">
+                    <canvas id="cpcChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <h3>CTR</h3>
+                <div class="chart-container">
+                    <canvas id="ctrChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-title">Campaign Breakdown</div>
+
+        <div id="campaignBreakdown"></div>
+
+        <div class="section-title">Daily Performance</div>
+
+        <div class="table-card">
+            <h2>Daily Breakdown</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Campaign</th>
+                        <th>Impressions</th>
+                        <th>Clicks</th>
+                        <th>Cost</th>
+                        <th>CTR</th>
+                        <th>CPC</th>
+                        <th>Conversions</th>
+                    </tr>
+                </thead>
+                <tbody id="dailyTableBody">
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // Campaign data - from CSV
+        const campaignData = [
+            {date: '2025-10-14', campaign: 'google-search-kleva-latam-nb-collections', impressions: 1224, clicks: 69, cost: 120.81, conversions: 2, convValue: 2, ctr: 5.64, cpc: 1.75},
+            {date: '2025-10-14', campaign: 'google-search-sidetool-usa-nb-agents', impressions: 416, clicks: 22, cost: 59.94, conversions: 0, convValue: 0, ctr: 5.29, cpc: 2.72},
+            {date: '2025-10-13', campaign: 'google-search-kleva-latam-nb-collections', impressions: 1267, clicks: 63, cost: 93.87, conversions: 12, convValue: 12, ctr: 4.97, cpc: 1.49},
+            {date: '2025-10-13', campaign: 'google-search-sidetool-usa-nb-agents', impressions: 260, clicks: 18, cost: 59.78, conversions: 0, convValue: 0, ctr: 6.92, cpc: 3.32},
+            {date: '2025-10-12', campaign: 'google-search-kleva-latam-nb-collections', impressions: 985, clicks: 53, cost: 116.66, conversions: 1, convValue: 1, ctr: 5.38, cpc: 2.2},
+            {date: '2025-10-12', campaign: 'google-search-sidetool-usa-nb-agents', impressions: 100, clicks: 2, cost: 3.01, conversions: 0, convValue: 0, ctr: 2, cpc: 1.51},
+            {date: '2025-10-11', campaign: 'google-search-kleva-latam-nb-collections', impressions: 848, clicks: 50, cost: 98.99, conversions: 1, convValue: 1, ctr: 5.9, cpc: 1.98},
+            {date: '2025-10-11', campaign: 'google-search-sidetool-usa-nb-agents', impressions: 9, clicks: 0, cost: 0, conversions: 0, convValue: 0, ctr: 0, cpc: 0},
+            {date: '2025-10-10', campaign: 'google-search-kleva-latam-nb-collections', impressions: 1036, clicks: 67, cost: 97.62, conversions: 8, convValue: 8, ctr: 6.47, cpc: 1.46},
+            {date: '2025-10-10', campaign: 'google-search-sidetool-usa-nb-agents', impressions: 147, clicks: 7, cost: 13.01, conversions: 0, convValue: 0, ctr: 4.76, cpc: 1.86},
+            {date: '2025-10-09', campaign: 'google-search-kleva-latam-nb-collections', impressions: 1179, clicks: 58, cost: 101.77, conversions: 4, convValue: 4, ctr: 4.92, cpc: 1.75},
+            {date: '2025-10-09', campaign: 'google-search-sidetool-usa-nb-agents', impressions: 177, clicks: 20, cost: 31.72, conversions: 0, convValue: 0, ctr: 11.3, cpc: 1.59},
+            {date: '2025-10-08', campaign: 'google-search-kleva-latam-nb-collections', impressions: 1219, clicks: 67, cost: 108.8, conversions: 4, convValue: 4, ctr: 5.5, cpc: 1.62},
+            {date: '2025-10-08', campaign: 'google-search-sidetool-usa-nb-agents', impressions: 210, clicks: 20, cost: 31.4, conversions: 0, convValue: 0, ctr: 9.52, cpc: 1.57},
+            {date: '2025-10-07', campaign: 'google-search-kleva-latam-nb-collections', impressions: 1233, clicks: 56, cost: 105.83, conversions: 4, convValue: 4, ctr: 4.54, cpc: 1.89},
+            {date: '2025-10-07', campaign: 'google-search-sidetool-usa-nb-agents', impressions: 116, clicks: 12, cost: 33.62, conversions: 0, convValue: 0, ctr: 10.34, cpc: 2.8},
+            {date: '2025-10-06', campaign: 'google-search-kleva-latam-nb-collections', impressions: 1405, clicks: 57, cost: 109.34, conversions: 2, convValue: 2, ctr: 4.06, cpc: 1.92},
+            {date: '2025-10-05', campaign: 'google-search-kleva-latam-nb-collections', impressions: 965, clicks: 34, cost: 104.08, conversions: 0, convValue: 0, ctr: 3.52, cpc: 3.06},
+            {date: '2025-10-04', campaign: 'google-search-kleva-latam-nb-collections', impressions: 966, clicks: 34, cost: 102.53, conversions: 5, convValue: 5, ctr: 3.52, cpc: 3.02},
+            {date: '2025-10-03', campaign: 'google-search-kleva-latam-nb-collections', impressions: 2050, clicks: 43, cost: 98.16, conversions: 2, convValue: 2, ctr: 2.1, cpc: 2.28},
+            {date: '2025-10-02', campaign: 'google-search-kleva-latam-nb-collections', impressions: 3531, clicks: 63, cost: 171.63, conversions: 2, convValue: 2, ctr: 1.78, cpc: 2.72},
+            {date: '2025-10-01', campaign: 'google-search-kleva-latam-nb-collections', impressions: 909, clicks: 11, cost: 41.48, conversions: 0, convValue: 0, ctr: 1.21, cpc: 3.77},
+            {date: '2025-09-30', campaign: 'google-search-kleva-latam-nb-collections', impressions: 87, clicks: 3, cost: 5.54, conversions: 0, convValue: 0, ctr: 3.45, cpc: 1.85},
+            {date: '2025-09-23', campaign: 'google-search-kleva-latam-nb-collections', impressions: 1805, clicks: 36, cost: 102.05, conversions: 0, convValue: 0, ctr: 1.99, cpc: 2.83},
+            {date: '2025-09-22', campaign: 'google-search-kleva-latam-nb-collections', impressions: 1602, clicks: 29, cost: 50.89, conversions: 0, convValue: 0, ctr: 1.81, cpc: 1.75},
+            {date: '2025-09-21', campaign: 'google-search-kleva-latam-nb-collections', impressions: 322, clicks: 11, cost: 11.25, conversions: 0, convValue: 0, ctr: 3.42, cpc: 1.02},
+            {date: '2025-09-20', campaign: 'google-search-kleva-latam-nb-collections', impressions: 502, clicks: 14, cost: 17.71, conversions: 0, convValue: 0, ctr: 2.79, cpc: 1.26},
+            {date: '2025-09-19', campaign: 'google-search-kleva-latam-nb-collections', impressions: 909, clicks: 39, cost: 44.22, conversions: 0, convValue: 0, ctr: 4.29, cpc: 1.13},
+            {date: '2025-09-18', campaign: 'google-search-kleva-latam-nb-collections', impressions: 2081, clicks: 49, cost: 85.3, conversions: 0, convValue: 0, ctr: 2.35, cpc: 1.74},
+            {date: '2025-09-17', campaign: 'google-search-kleva-latam-nb-collections', impressions: 1565, clicks: 36, cost: 53.95, conversions: 0, convValue: 0, ctr: 2.3, cpc: 1.5},
+            {date: '2025-09-16', campaign: 'google-search-kleva-latam-nb-collections', impressions: 790, clicks: 23, cost: 34.62, conversions: 0, convValue: 0, ctr: 2.91, cpc: 1.51},
+            {date: '2025-09-15', campaign: 'google-search-kleva-latam-nb-collections', impressions: 454, clicks: 17, cost: 13.55, conversions: 0, convValue: 0, ctr: 3.74, cpc: 0.8}
+        ];
+
+        // Calculate aggregate metrics
+        const totalImpressions = campaignData.reduce((sum, row) => sum + row.impressions, 0);
+        const totalClicks = campaignData.reduce((sum, row) => sum + row.clicks, 0);
+        const totalCost = campaignData.reduce((sum, row) => sum + row.cost, 0);
+        const totalConversions = campaignData.reduce((sum, row) => sum + row.conversions, 0);
+        const avgCTR = (totalClicks / totalImpressions * 100).toFixed(2);
+        const avgCPC = (totalCost / totalClicks).toFixed(2);
+        const convRate = (totalConversions / totalClicks * 100).toFixed(2);
+        const costPerConv = totalConversions > 0 ? (totalCost / totalConversions).toFixed(2) : 0;
+        const totalConvValue = campaignData.reduce((sum, row) => sum + row.convValue, 0);
+
+        // Update metrics
+        document.getElementById('totalCost').textContent = '$' + totalCost.toFixed(2);
+        document.getElementById('totalClicks').textContent = totalClicks.toLocaleString();
+        document.getElementById('totalImpressions').textContent = (totalImpressions / 1000).toFixed(1) + 'K';
+        document.getElementById('avgCTR').textContent = avgCTR + '%';
+        document.getElementById('avgCPC').textContent = '$' + avgCPC;
+        document.getElementById('totalConversions').textContent = totalConversions;
+        document.getElementById('conversions').textContent = totalConversions;
+        document.getElementById('convRateClicks').textContent = convRate + '%';
+        document.getElementById('convValue').textContent = '$' + totalConvValue.toFixed(2);
+        document.getElementById('costPerConv').textContent = '$' + costPerConv;
+
+        // Group by date for charts
+        const dateMap = {};
+        campaignData.forEach(row => {
+            if (!dateMap[row.date]) {
+                dateMap[row.date] = { cost: 0, cpc: [], ctr: [], count: 0 };
+            }
+            dateMap[row.date].cost += row.cost;
+            if (row.cpc > 0) dateMap[row.date].cpc.push(row.cpc);
+            if (row.ctr > 0) dateMap[row.date].ctr.push(row.ctr);
+            dateMap[row.date].count++;
+        });
+
+        const dates = Object.keys(dateMap).sort();
+        const costData = dates.map(date => dateMap[date].cost);
+        const cpcData = dates.map(date => {
+            const cpcs = dateMap[date].cpc;
+            return cpcs.length > 0 ? cpcs.reduce((a,b) => a+b, 0) / cpcs.length : 0;
+        });
+        const ctrData = dates.map(date => {
+            const ctrs = dateMap[date].ctr;
+            return ctrs.length > 0 ? ctrs.reduce((a,b) => a+b, 0) / ctrs.length : 0;
+        });
+
+        const formattedDates = dates.map(date => {
+            const d = new Date(date);
+            return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        });
+
+        // Chart defaults
+        Chart.defaults.font.family = "'Google Sans', sans-serif";
+        Chart.defaults.color = '#5f6368';
+
+        const chartOptions = {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                x: {
+                    grid: { display: false },
+                    ticks: { color: '#5f6368', font: { size: 11 } }
+                },
+                y: {
+                    grid: { color: '#e0e0e0' },
+                    ticks: { color: '#5f6368', font: { size: 11 } }
+                }
+            }
+        };
+
+        // Cost Chart
+        new Chart(document.getElementById('costChart'), {
+            type: 'line',
+            data: {
+                labels: formattedDates,
+                datasets: [{
+                    data: costData,
+                    borderColor: '#000',
+                    backgroundColor: 'transparent',
+                    borderWidth: 2,
+                    pointRadius: 3,
+                    pointBackgroundColor: '#000',
+                    tension: 0.4
+                }]
+            },
+            options: chartOptions
+        });
+
+        // CPC Chart
+        new Chart(document.getElementById('cpcChart'), {
+            type: 'line',
+            data: {
+                labels: formattedDates,
+                datasets: [{
+                    data: cpcData,
+                    borderColor: '#000',
+                    backgroundColor: 'transparent',
+                    borderWidth: 2,
+                    pointRadius: 3,
+                    pointBackgroundColor: '#000',
+                    tension: 0.4
+                }]
+            },
+            options: chartOptions
+        });
+
+        // CTR Chart
+        new Chart(document.getElementById('ctrChart'), {
+            type: 'line',
+            data: {
+                labels: formattedDates,
+                datasets: [{
+                    data: ctrData,
+                    borderColor: '#000',
+                    backgroundColor: 'transparent',
+                    borderWidth: 2,
+                    pointRadius: 3,
+                    pointBackgroundColor: '#000',
+                    tension: 0.4
+                }]
+            },
+            options: chartOptions
+        });
+
+        // Campaign breakdown cards
+        const campaignSummary = {};
+        campaignData.forEach(row => {
+            const c = row.campaign;
+            if (!campaignSummary[c]) {
+                campaignSummary[c] = {
+                    conversions: 0,
+                    clicks: 0,
+                    impressions: 0,
+                    cost: 0
+                };
+            }
+            campaignSummary[c].conversions += row.conversions;
+            campaignSummary[c].clicks += row.clicks;
+            campaignSummary[c].impressions += row.impressions;
+            campaignSummary[c].cost += row.cost;
+        });
+
+        const campaignBreakdown = document.getElementById('campaignBreakdown');
+        Object.keys(campaignSummary).forEach(campaign => {
+            const data = campaignSummary[campaign];
+            const convRate = data.clicks > 0 ? (data.conversions / data.clicks * 100).toFixed(2) : 0;
+            const costPerConv = data.conversions > 0 ? (data.cost / data.conversions).toFixed(2) : '0';
+            const ctr = data.impressions > 0 ? (data.clicks / data.impressions * 100).toFixed(2) : 0;
+            const cpc = data.clicks > 0 ? (data.cost / data.clicks).toFixed(2) : 0;
+
+            // Format campaign name for display
+            const displayName = campaign
+                .replace('google-search-', '')
+                .replace('-nb-', ' - ')
+                .split('-')
+                .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+                .join(' ');
+
+            const campaignCard = document.createElement('div');
+            campaignCard.className = 'campaign-section';
+            campaignCard.innerHTML = `
+                <div class="table-card" style="margin-bottom: 24px;">
+                    <h2>${displayName}</h2>
+                    <div class="stats-grid" style="padding: 0 24px 24px 24px;">
+                        <div class="stat-card">
+                            <div class="label">Impressions</div>
+                            <div class="value">${data.impressions.toLocaleString()}</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="label">Clicks</div>
+                            <div class="value">${data.clicks.toLocaleString()}</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="label">Cost</div>
+                            <div class="value">$${data.cost.toFixed(2)}</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="label">Conversions</div>
+                            <div class="value">${data.conversions > 0 ? data.conversions : '-'}</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="label">CTR</div>
+                            <div class="value">${ctr}%</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="label">Avg CPC</div>
+                            <div class="value">$${cpc}</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="label">Conv. Rate</div>
+                            <div class="value">${convRate}%</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="label">Cost / Conv.</div>
+                            <div class="value">${data.conversions > 0 ? '$' + costPerConv : '-'}</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            campaignBreakdown.appendChild(campaignCard);
+        });
+
+        // Daily table
+        const dailyTableBody = document.getElementById('dailyTableBody');
+        campaignData.forEach(row => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${row.date}</td>
+                <td>${row.campaign}</td>
+                <td>${row.impressions.toLocaleString()}</td>
+                <td>${row.clicks}</td>
+                <td>$${row.cost.toFixed(2)}</td>
+                <td>${row.ctr}%</td>
+                <td>$${row.cpc.toFixed(2)}</td>
+                <td>${row.conversions > 0 ? row.conversions : '-'}</td>
+            `;
+            dailyTableBody.appendChild(tr);
+        });
+    </script>
+</body>
+</html>
